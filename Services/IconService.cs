@@ -122,6 +122,19 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
     }
 
     /// <summary>
+    /// Streams Icon objects from IndexedDb using a batched cursor
+    /// </summary>
+    /// <returns></returns>
+    public async IAsyncEnumerable<Icon> GetIconsAsync()
+    {
+        await foreach (var icon in IndexedDB.StreamRecordsAsync<Icon>(JS, "Inventory", IndexedDB.Icons))
+        {
+            if (icon != null)
+                yield return icon;
+        }
+    }
+
+    /// <summary>
     /// Converts Icon object into a blob url
     /// </summary>
     /// <param name="icon">Icon object with byte[] data</param>
@@ -332,15 +345,14 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
     }
 
     /// <summary>
-    /// Loads all icons into memory (scary!), and writes their sizes to local storage
+    /// Iterates through all icons and writes their total size to local storage
     /// </summary>
-    /// <returns>Cumulative icon size</returns>
+    /// <returns>Total icon size</returns>
     public async Task<int> RecalculateTotalIconSize()
     {
         int size = 0;
         Dictionary<string, int> SizeDict = [];
-        List<Icon> icons = await DB.GetRecords<Icon>(IndexedDB.Icons);
-        foreach (Icon icon in icons)
+        await foreach (Icon icon in GetIconsAsync())
         {
             var fileSize = icon.FileBytes.Length;
             size += fileSize;
