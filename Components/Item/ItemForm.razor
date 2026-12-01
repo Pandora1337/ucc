@@ -65,7 +65,7 @@
     private bool ImageExists = false;
     protected override async Task OnInitializedAsync()
     {
-        _module = await JS.InvokeAsync<IJSObjectReference>("import", "./module-drop-paste.js");
+        _module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/module-drop-paste.js");
 
         // Item doesnt exist yet so nothing to fetch
         if (string.IsNullOrEmpty(Item.Id))
