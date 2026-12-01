@@ -4,6 +4,7 @@
 @using ucc.Components.ImportExport
 @using ucc.Components.StorageEstimate
 @using ucc.Components.Alert
+@using ucc.Components.Tab
 
 @inject ucc.Data.LocalStorage LS;
 @inject ucc.Services.InventoryService IS;
@@ -21,7 +22,15 @@
         </div>
 
         <div class="card-body">
-            <ImportExport />
+            <TabList>
+                <Tab Title="Import" Icon="bi-box-arrow-in-down">
+                    <ImportTab />
+                </Tab>
+
+                <Tab Title="Export" Icon="bi-box-arrow-up">
+                    <ExportTab />
+                </Tab>
+            </TabList>
         </div>
     </div>
 

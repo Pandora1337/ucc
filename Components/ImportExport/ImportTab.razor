@@ -1,0 +1,54 @@
+@using ucc.Components.Alert
+
+@namespace ucc.Components.ImportExport
+
+<div class="mb-3">
+    <label for="importFile" class="form-label">
+        Upload config file
+    </label>
+
+    <InputFile accept=".json" id="importFile" OnChange="LoadFile"
+               class="@($"form-control {CssInvalidClass} {CssValidClass}")" />
+
+    <div class="invalid-feedback">
+        Error reading file!
+    </div>
+
+    <div class="form-check form-switch user-select-none mt-2">
+        <input class="form-check-input" type="checkbox" id="checkID" @bind-value="IsDeletingIcons"
+               checked="@IsDeletingIcons" switch>
+
+        <label class="form-check-label" for="checkID">
+            Delete existing icons
+        </label>
+
+        <div class="text-muted small">
+            If disabled, it may leave icons without a related item, which will bloat storage.
+        </div>
+    </div>
+</div>
+
+<Alert Class="alert-warning mb-3" Title="Warning!">
+    <div class="small mt-2">
+        Import will <strong>overwrite</strong> existing configuration. All
+        current <strong>Items and Recipes</strong> will be lost!
+    </div>
+</Alert>
+
+<button class="btn btn-primary" type="button" @onclick="ImportConfig" disabled="@(Stage != ImportStage.FileValid)">
+    @if (Stage == ImportStage.Importing)
+    {
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        <span role="status">Importing...</span>
+    }
+    else if (Stage == ImportStage.Done)
+    {
+        <span class="bi bi-check-lg me-1" aria-hidden="true"></span>
+        <span>Import</span>
+    }
+    else
+    {
+        <span class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></span>
+        <span>Import</span>
+    }
+</button>
