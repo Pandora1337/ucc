@@ -34,7 +34,23 @@
     </div>
 </div>
 
-<button class="btn btn-primary mt-3" type="button" @onclick="ExportConfig">
-    <span class="bi bi-box-arrow-up me-1" aria-hidden="true"></span>
-    Export
+<div class="form-check form-switch user-select-none mt-2" title="Exports item icons in separate zip archive(s)">
+    <input class="form-check-input" type="checkbox" id="checkIcons" @bind-value="IsIconsIncluded"
+           checked="@IsIconsIncluded" switch>
+    <label class="form-check-label" for="checkIcons">
+        Export Item Icons
+    </label>
+</div>
+
+<button class="btn btn-primary mt-3" type="button" @onclick="StartExport" disabled="@isProcessing">
+    @if (isProcessing)
+    {
+        <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+        <span role="status">Exporting...</span>
+    }
+    else
+    {
+        <span class="bi bi-box-arrow-up me-1" aria-hidden="true"></span>
+        <span>Export</span>
+    }
 </button>
