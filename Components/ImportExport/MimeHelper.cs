@@ -36,4 +36,33 @@ public class MimeHelper()
             _ => DefaultExt
         };
     }
+
+    public static readonly string DefaultType = "application/octet-stream";
+    public static string GetMimeType(string fileName)
+    {
+        string extension = Path.GetExtension(fileName).ToLowerInvariant();
+        return extension switch
+        {
+            ".jpg" => "image/jpeg",
+            ".jpeg" => "image/jpeg",
+            ".png" => "image/png",
+            ".gif" => "image/gif",
+            ".webp" => "image/webp",
+            ".svg" => "image/svg+xml",
+            ".bmp" => "image/bmp",
+            ".tiff" => "image/tiff",
+            ".ico" => "image/x-icon",
+
+            // Web & Mobile
+            ".avif" => "image/avif",
+            ".heif" => "image/heif",
+            ".heic" => "image/heic",
+
+            //  Specialized
+            ".jp2" => "image/jp2",
+            ".jxl" => "image/jxl",
+            ".psd" => "image/vnd.adobe.photoshop",
+            _ => DefaultType
+        };
+    }
 }

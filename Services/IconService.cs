@@ -79,10 +79,10 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
     #region Icon Ops
 
     /// <summary>
-    /// Adds Icon object into the Database
+    /// Adds Icon object into the IndexedDB, updating existing entries if necessary
     /// </summary>
     /// <param name="icon">Icon object with byte[] data</param>
-    public async Task AddIcon(Icon icon, bool isUpdate = false)
+    public async Task AddIcon(Icon icon)
     {
         if (icon == null || string.IsNullOrEmpty(icon.Id))
             return;
@@ -96,9 +96,10 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
             Data = icon,
         };
 
-        // Console.WriteLine($"Adding icon {icon.Id} new: {isUpdate}");
-        if (isUpdate)
+        var existing = await GetIcon(icon.Id);
+        if (existing != null)
         {
+            await RemoveIconSize(existing.FileBytes.Length);
             await DB.UpdateRecord(record);
         }
         else
@@ -114,10 +115,10 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
     /// </summary>
     /// <param name="id">Icon Id in the Database</param>
     /// <returns>Icon with byte[] data</returns>
-    public async Task<Icon> GetIcon(string id)
+    public async Task<Icon?> GetIcon(string id)
     {
         if (string.IsNullOrEmpty(id))
-            return null!;
+            return null;
 
         return await DB.GetRecordById<string, Icon>(IndexedDB.Icons, id);
     }
@@ -128,7 +129,7 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
     /// <returns></returns>
     public async IAsyncEnumerable<Icon> GetIconsAsync()
     {
-        await foreach (var icon in IndexedDB.StreamRecordsAsync<Icon>(JS, "Inventory", IndexedDB.Icons))
+        await foreach (var icon in IndexedDB.StreamRecordsAsync<Icon>(JS, "Inventory", IndexedDB.Icons, 20))
         {
             if (icon != null)
                 yield return icon;
@@ -140,7 +141,7 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
     /// </summary>
     /// <param name="icon">Icon object with byte[] data</param>
     /// <returns>Blob URL</returns>
-    public async Task<string> GetIconUrlFromObject(Icon icon)
+    public async Task<string> GetIconUrlFromObject(Icon? icon)
     {
         if (icon == null)
             return "";

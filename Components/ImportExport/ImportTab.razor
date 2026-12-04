@@ -1,54 +1,125 @@
-@using ucc.Components.Alert
+@using ucc.Components.Accordion
 
 @namespace ucc.Components.ImportExport
 
 <div class="mb-3">
-    <label for="importFile" class="form-label">
-        Upload config file
+    <label for="importFile" class="form-label mb-1">
+        Upload config file or icons archive
     </label>
 
-    <InputFile accept=".json" id="importFile" OnChange="LoadFile"
+    <InputFile accept=".json,.icons.zip" id="importFile" OnChange="LoadFile" multiple
                class="@($"form-control {CssInvalidClass} {CssValidClass}")" />
 
     <div class="invalid-feedback">
-        Error reading file!
-    </div>
-
-    <div class="form-check form-switch user-select-none mt-2">
-        <input class="form-check-input" type="checkbox" id="checkID" @bind-value="IsDeletingIcons"
-               checked="@IsDeletingIcons" switch>
-
-        <label class="form-check-label" for="checkID">
-            Delete existing icons
-        </label>
-
-        <div class="text-muted small">
-            If disabled, it may leave icons without a related item, which will bloat storage.
-        </div>
+        No valid files!
     </div>
 </div>
 
-<Alert Class="alert-warning mb-3" Title="Warning!">
-    <div class="small mt-2">
-        Import will <strong>overwrite</strong> existing configuration. All
-        current <strong>Items and Recipes</strong> will be lost!
-    </div>
-</Alert>
+@if (validatedFiles.Count > 0 && Stage != ImportStage.Done)
+{
+    int validNum = validatedFiles.Where(x => x.IsValid).Count();
+    string bgColor = validNum == 0 ? "bg-danger-subtle" : "bg-info-subtle";
+    string textColor = validNum == 0 ? "text-bg-danger bg-opacity-75" : "text-info";
+    string icon = validNum == 0 ? "bi-exclamation-triangle-fill" : "bi-info-circle-fill";
 
-<button class="btn btn-primary" type="button" @onclick="ImportConfig" disabled="@(Stage != ImportStage.FileValid)">
-    @if (Stage == ImportStage.Importing)
+    <Accordion cClass="mb-3">
+        <AccordionItem Icon="@icon" Title="@($"Validated files ({validNum} / {validatedFiles.Count})")" ClassBody="@bgColor"
+                       ClassBtn="@textColor">
+            <div class="d-flex flex-column gap-1 overflow-y-auto overflow-x-hidden" style="max-height: 200px;">
+                @foreach (var file in validatedFiles)
+                {
+                    <FileEntry File="file" />
+                }
+            </div>
+        </AccordionItem>
+    </Accordion>
+}
+else if (Stage == ImportStage.Done)
+{
+    int validNum = processedImages.Where(x => x.IsValid).Count();
+    string bgColor;
+    string textColor;
+    string icon;
+
+    if (validNum == processedImages.Count)
     {
-        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-        <span role="status">Importing...</span>
+        bgColor = "bg-success-subtle";
+        textColor = "text-bg-success";
+        icon = "bi-check-circle-fill";
     }
-    else if (Stage == ImportStage.Done)
+    else if (validNum > 0)
     {
-        <span class="bi bi-check-lg me-1" aria-hidden="true"></span>
-        <span>Import</span>
+        bgColor = "bg-warning-subtle";
+        textColor = "text-bg-warning";
+        icon = "bi-exclamation-circle-fill";
     }
     else
     {
-        <span class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></span>
-        <span>Import</span>
+        bgColor = "bg-danger-subtle";
+        textColor = "text-bg-danger";
+        icon = "bi-x-circle-fill";
     }
-</button>
+
+    <Accordion cClass="mb-3">
+        <AccordionItem Icon="@icon" Title="@($"Import Results ({validNum} / {processedImages.Count})")" ClassBody="@bgColor"
+                       ClassBtn="@textColor">
+            <div class="d-flex flex-column gap-1 overflow-y-auto overflow-x-hidden" style="max-height: 200px;">
+                @foreach (var file in processedImages)
+                {
+                    <FileEntry File="file" />
+                }
+            </div>
+        </AccordionItem>
+    </Accordion>
+}
+
+<div class="card bg-body-tertiary border-0 p-3">
+    <div class="form-check user-select-none">
+        <label class="form-check-label">
+            <span class="@(Stage == ImportStage.Done ? "text-secondary" : "text-warning")">
+                Yes, overwrite @GetOverwriteText().
+            </span>
+            <input class="form-check-input" type="checkbox" name="canOverwrite" @bind-value="CanOverwrite"
+                   checked="@CanOverwrite" disabled="@(Stage == ImportStage.Done)">
+        </label>
+    </div>
+
+    <button class="btn btn-primary mt-2" type="button" @onclick="StartImport"
+            disabled="@(Stage != ImportStage.FileValid || !CanOverwrite)">
+        @if (Stage == ImportStage.Importing)
+        {
+            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+            <span role="status">Importing...</span>
+        }
+        else if (Stage == ImportStage.Done)
+        {
+            <span class="bi bi-check-lg me-1" aria-hidden="true"></span>
+            <span>Import</span>
+        }
+        else
+        {
+            <span class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></span>
+            <span>Import</span>
+        }
+    </button>
+</div>
+
+@code {
+    private string GetOverwriteText()
+    {
+        string text = "existing ";
+        if (!string.IsNullOrEmpty(ChosenConfig))
+        {
+            text += "recipes, items, and icons";
+        }
+        else if (archives.Count > 0)
+        {
+            text = "matching icons";
+        }
+        else
+        {
+            text += "data";
+        }
+        return text;
+    }
+}

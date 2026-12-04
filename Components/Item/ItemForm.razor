@@ -216,7 +216,7 @@
         if (State == IconState.Imported && icon != null)
         {
             icon.Id = Item.Id;
-            await IconService.AddIcon(icon, ImageExists);
+            await IconService.AddIcon(icon);
         }
         else if (State == IconState.ToDelete && ImageExists)
         {
