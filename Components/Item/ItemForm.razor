@@ -12,9 +12,9 @@
 @inject IJSRuntime JS;
 
 <div @ref="pasteZoneElement" style="@AdditionalStyle width: 200px">
-    <BtnAdd @ref="btnAdd" style="width: 100%; aspect-ratio: 1;" OnClicked="OpenFilePicker" Text="Choose Icon"
-            Subtext="Paste or drag and drop" ImgSrc="bi-image" Class="drop-zone"
-            EnableChildContent="!string.IsNullOrEmpty(ImageUrl) || State == IconState.Imported">
+    <BtnAdd @ref="btnAdd" style="@($"width: 100%; aspect-ratio: 1; border-color: {borderColor};")"
+            OnClicked="OpenFilePicker" Text="Choose Icon" Subtext="Paste or drag and drop" ImgSrc="bi-image"
+            Class="drop-zone mb-1" EnableChildContent="!string.IsNullOrEmpty(ImageUrl) || State == IconState.Imported">
 
         <div class="preview-area">
             <img @ref="imgElement" src="@ImageUrl" alt="Image Preview" class="preview-image" draggable="false" />
@@ -25,10 +25,14 @@
     <InputFile @key="@fileKey" @ref="inputFile" id="file-input" OnChange="OnFileSelected" accept="image/*"
                class="form-control d-none" />
 
+    <div class="validation-message m-0 @(IsImageInvalid ? "" : "d-none")">
+        Must be an image and &lt;@StorageEstimate.StorageEstimate.GetHumanReadable(MaxSize)!
+    </div>
+
     <EditForm EditContext="editContext" OnSubmit="OnSubmit">
         <DataAnnotationsValidator />
 
-        <div class="input-group pt-3">
+        <div class="input-group pt-2">
             <InputText @ref="inputText" class="form-control" @bind-Value="@Item.Name" placeholder="New Item"
                        title="Choose Item Name" aria-label="Item Name input field" aria-required="true" name="itemName" />
 
@@ -36,9 +40,7 @@
                    title="Choose Item Color" @bind-value="@Item.ColorHex" />
         </div>
 
-        <div class="pt-1">
-            <ValidationMessage For="@(() => Item.Name)" />
-        </div>
+        <ValidationMessage For="@(() => Item.Name)" />
 
         <div class="pt-2 w-100">
             <button type="submit" class="btn btn-success w-100">
@@ -54,6 +56,8 @@
     [Parameter] public EventCallback<string> OnItemAdded { get; set; }
     [Parameter] public Item Item { get; set; } = new("");
 
+    private string borderColor => IsImageInvalid ? "var(--bs-form-invalid-border-color) !important" : "";
+
     private EditContext editContext = default!;
     protected override void OnInitialized()
     {
@@ -65,7 +69,7 @@
     private bool ImageExists = false;
     protected override async Task OnInitializedAsync()
     {
-        _module = await JS.InvokeAsync<IJSObjectReference>("import", "./module-drop-paste.js");
+        _module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/module-drop-paste.js");
 
         // Item doesnt exist yet so nothing to fetch
         if (string.IsNullOrEmpty(Item.Id))
@@ -144,13 +148,17 @@
     private Guid fileKey = Guid.NewGuid();
     private InputFile? inputFile;
     private ElementReference imgElement;
+    private readonly int MaxSize = 2 * 1024 * 1024;
+    private bool IsImageInvalid;
     private async Task OnFileSelected(InputFileChangeEventArgs e)
     {
-        IBrowserFile? file = e.FileCount > 1 ? e.GetMultipleFiles()[0] : e.File;
-        long MaxSize = 5 * 1024 * 1024;
-
+        IsImageInvalid = false;
+        IBrowserFile? file = e.File;
         if (file == null || !file.ContentType.StartsWith("image/") || file.Size > MaxSize)
+        {
+            IsImageInvalid = true;
             return;
+        }
 
         using var memoryStream = new MemoryStream();
         using var stream = file.OpenReadStream(maxAllowedSize: MaxSize);
@@ -208,7 +216,7 @@
         if (State == IconState.Imported && icon != null)
         {
             icon.Id = Item.Id;
-            await IconService.AddIcon(icon, ImageExists);
+            await IconService.AddIcon(icon);
         }
         else if (State == IconState.ToDelete && ImageExists)
         {
@@ -232,6 +240,7 @@
 
         await btnAdd.ElementReference.FocusAsync();
 
+        IsImageInvalid = false;
         ImageUrl = "";
         State = IconState.ToDelete;
     }

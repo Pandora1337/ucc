@@ -16,8 +16,8 @@ window.getStorageEstimate = async () => {
     return estimate;
 };
 
-window.downloadFileBytes = async (filename, fileBytes) => {
-    const url = createBlobUrl(fileBytes, { type: "application/json" });
+window.downloadFileBytes = async (filename, fileBytes, fileType) => {
+    const url = createBlobUrl(fileBytes, { type: fileType });
 
     const a = document.createElement("a");
     a.href = url;
@@ -32,6 +32,11 @@ window.createBlobUrl = (fileBytes, fileType) => {
     const blob = new Blob([fileBytes], { type: fileType });
     return URL.createObjectURL(blob);
 };
+
+window.downloadFileStream = async (filename, streamRef, fileType) => {
+    const arrayBuffer = await streamRef.arrayBuffer();
+    downloadFileBytes(filename, arrayBuffer, fileType)
+}
 
 window.previewImage = (inputElement, imgElement) => {
     const url = URL.createObjectURL(inputElement.files[0]);

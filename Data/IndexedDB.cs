@@ -1,3 +1,4 @@
+using Microsoft.JSInterop;
 using TG.Blazor.IndexedDB;
 
 namespace ucc.Data;
@@ -34,5 +35,35 @@ public static class IndexedDB
             Name = Icons,
             PrimaryKey = new IndexSpec { Name = "id", KeyPath = "id", Unique = true },
         });
+    }
+
+    private sealed record BatchResult<T>(List<T>? Items, bool Done, object? LastKey);
+    public static async IAsyncEnumerable<T?> StreamRecordsAsync<T>(IJSRuntime JS, string dbName, string storeName, int batchSize = 50)
+    {
+        var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/idb-iterator.js");
+        try
+        {
+            object? lastKey = null;
+            bool done = false;
+            while (!done)
+            {
+                var batchResult = await module.InvokeAsync<BatchResult<T>>("getRecordBatch", dbName, storeName, lastKey, batchSize);
+                if (batchResult.Items is not null)
+                {
+                    foreach (var item in batchResult.Items)
+                    {
+                        yield return item;
+                    }
+                }
+
+                done = batchResult.Done;
+                lastKey = batchResult.LastKey;
+            }
+        }
+        finally
+        {
+            await module.InvokeVoidAsync("closeDb");
+            await module.DisposeAsync();
+        }
     }
 }

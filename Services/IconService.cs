@@ -32,6 +32,7 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
     {
         IsIconsEnabled = await LS.Get<bool>("iconIsEnabled", IsIconsEnabled);
         TimerInterval = await LS.Get<double>("iconTimeout", TimerInterval);
+        await LS.Remove("iconSizeDict");
     }
 
     public async ValueTask DisposeAsync()
@@ -78,16 +79,16 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
     #region Icon Ops
 
     /// <summary>
-    /// Adds Icon object into the Database
+    /// Adds Icon object into the IndexedDB, updating existing entries if necessary
     /// </summary>
     /// <param name="icon">Icon object with byte[] data</param>
-    public async Task AddIcon(Icon icon, bool isUpdate = false)
+    public async Task AddIcon(Icon icon)
     {
         if (icon == null || string.IsNullOrEmpty(icon.Id))
             return;
 
         await EvictIcon(icon.Id);
-        await SetIconSize(icon.Id, icon.FileBytes.Length);
+        await AddIconSize(icon.FileBytes.Length);
 
         StoreRecord<Icon> record = new()
         {
@@ -95,9 +96,10 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
             Data = icon,
         };
 
-        // Console.WriteLine($"Adding icon {icon.Id} new: {isUpdate}");
-        if (isUpdate)
+        var existing = await GetIcon(icon.Id);
+        if (existing != null)
         {
+            await RemoveIconSize(existing.FileBytes.Length);
             await DB.UpdateRecord(record);
         }
         else
@@ -113,12 +115,25 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
     /// </summary>
     /// <param name="id">Icon Id in the Database</param>
     /// <returns>Icon with byte[] data</returns>
-    public async Task<Icon> GetIcon(string id)
+    public async Task<Icon?> GetIcon(string id)
     {
         if (string.IsNullOrEmpty(id))
-            return null!;
+            return null;
 
         return await DB.GetRecordById<string, Icon>(IndexedDB.Icons, id);
+    }
+
+    /// <summary>
+    /// Streams Icon objects from IndexedDb using a batched cursor
+    /// </summary>
+    /// <returns></returns>
+    public async IAsyncEnumerable<Icon> GetIconsAsync()
+    {
+        await foreach (var icon in IndexedDB.StreamRecordsAsync<Icon>(JS, "Inventory", IndexedDB.Icons, 20))
+        {
+            if (icon != null)
+                yield return icon;
+        }
     }
 
     /// <summary>
@@ -126,7 +141,7 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
     /// </summary>
     /// <param name="icon">Icon object with byte[] data</param>
     /// <returns>Blob URL</returns>
-    public async Task<string> GetIconUrlFromObject(Icon icon)
+    public async Task<string> GetIconUrlFromObject(Icon? icon)
     {
         if (icon == null)
             return "";
@@ -153,12 +168,13 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
     /// <param name="id">Icon id</param>
     public async Task DeleteIcon(string id)
     {
-        if (string.IsNullOrEmpty(id))
+        var icon = await GetIcon(id);
+        if (icon == null)
             return;
 
         await EvictIcon(id);
         await DB.DeleteRecord(IndexedDB.Icons, id);
-        await RemoveIconSize(id);
+        await RemoveIconSize(icon.FileBytes.Length);
         OnIconUpdate?.Invoke(id);
     }
 
@@ -169,7 +185,7 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
     {
         await EvictCache(true);
         await DB.ClearStore(IndexedDB.Icons);
-        await LS.Remove("iconSizeDict");
+        await LS.Remove("iconSizeTotal");
     }
 
     #endregion
@@ -302,17 +318,30 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
     #endregion
 
     #region Icon Sizes
+    /// <summary>
+    /// Adds the icon size to the total
+    /// </summary>
+    /// <param name="bytes">byte size of the icon to add</param>
+    private async Task AddIconSize(int bytes)
+    {
+        var total = await LS.Get("iconSizeTotal", 0);
+        total += bytes;
+        await LS.Set("iconSizeTotal", total);
+    }
 
     /// <summary>
-    /// Sets the icon size in the size dictionary
+    /// Removes the icon size from the total
     /// </summary>
-    /// <param name="id"></param>
-    /// <param name="bytes"></param>
-    private async Task SetIconSize(string id, long bytes)
+    /// <param name="bytes">byte size of the icon to remove</param>
+    private async Task RemoveIconSize(int size)
     {
-        var SizeDict = await LS.Get<Dictionary<string, long>>("iconSizeDict", []);
-        SizeDict[id] = bytes;
-        await LS.Set("iconSizeDict", SizeDict);
+        int total = await LS.Get("iconSizeTotal", 0);
+
+        total -= size;
+        if (total <= 0)
+            total = 0;
+
+        await LS.Set("iconSizeTotal", total);
     }
 
     /// <summary>
@@ -321,50 +350,24 @@ public class IconService(IndexedDBManager db, IJSRuntime jsRuntime, LocalStorage
     /// <returns>Cumulative icon size</returns>
     public async Task<int> GetTotalIconSize()
     {
-        var SizeDict = await LS.Get<Dictionary<string, int>>("iconSizeDict", []);
-        int size = 0;
-
-        foreach ((string id, int bytes) in SizeDict)
-        {
-            size += bytes;
-        }
-        return size;
+        return await LS.Get("iconSizeTotal", 0);
     }
 
     /// <summary>
-    /// Loads all icons into memory (scary!), and writes their sizes to local storage
+    /// Iterates through all icons and writes their total size to local storage
     /// </summary>
-    /// <returns>Cumulative icon size</returns>
+    /// <returns>Total icon size</returns>
     public async Task<int> RecalculateTotalIconSize()
     {
         int size = 0;
-        Dictionary<string, int> SizeDict = [];
-        List<Icon> icons = await DB.GetRecords<Icon>(IndexedDB.Icons);
-        foreach (Icon icon in icons)
+        await foreach (Icon icon in GetIconsAsync())
         {
-            var fileSize = icon.FileBytes.Length;
-            size += fileSize;
-            SizeDict[icon.Id] = fileSize;
+            size += icon.FileBytes.Length;
         }
 
-        await LS.Set("iconSizeDict", SizeDict);
+        await LS.Set("iconSizeTotal", size);
         return size;
     }
-
-    /// <summary>
-    /// Removes the icon size from the size dictionary
-    /// </summary>
-    /// <param name="id"></param>
-    private async Task RemoveIconSize(string id)
-    {
-        var SizeDict = await LS.Get<Dictionary<string, long>>("iconSizeDict", []);
-        if (SizeDict.Count == 0)
-            return;
-
-        SizeDict.Remove(id);
-        await LS.Set("iconSizeDict", SizeDict);
-    }
-
     #endregion
 
     public async void ToggleIcons()
