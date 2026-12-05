@@ -26,7 +26,8 @@
         {
             <div class="input-group input-group-sm">
                 <InputNumber TValue="float" class="form-control" @bind-Value="Quantity" min="0" max="@float.MaxValue"
-                             placeholder="@InputTitle" title="@(InputTitle + " of an item")" Disabled="@DisableInput" />
+                             placeholder="@InputTitle" title="@(InputTitle + " of an item")" Disabled="@DisableInput"
+                             name="recipeIngredientAmount" />
             </div>
         }
     </div>

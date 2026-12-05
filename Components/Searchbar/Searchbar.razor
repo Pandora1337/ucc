@@ -3,12 +3,13 @@
 @using System.Timers;
 
 <div class="input-group">
-    <label for="search-bar" aria-hidden="true">
-        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y px-3 z-1" />
-    </label>
+    <label class="w-100">
+        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y px-3 z-1" aria-hidden="true" />
 
-    <input @ref="InputElement" type="search" id="search-bar" value="@SearchString" style="max-width: 100%;"
-           class="input-group form-control form-control-lg rounded-1 px-5 z-0" @oninput="OnInput" placeholder="Search..." />
+        <input @ref="InputElement" type="search" name="search-bar" value="@SearchString" style="max-width: 100%;"
+               class="input-group form-control form-control-lg rounded-1 px-5 z-0" @oninput="OnInput"
+               placeholder="Search..." />
+    </label>
 
     @if (!string.IsNullOrEmpty(SearchString))
     {

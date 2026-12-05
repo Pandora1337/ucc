@@ -2,7 +2,7 @@
 
 @namespace ucc.Components.InputMath
 
-<input type="text" id="search-bar" class="form-control border rounded-2 z-0 @(IsValid ? "" : "is-invalid") @Class"
+<input type="text" name="inputMath" class="form-control border rounded-2 z-0 @(IsValid ? "" : "is-invalid") @Class"
        @bind="inputText" @onfocusin="ShowToken" @onfocusout="ShowParsed" @onclick:stopPropagation @onkeyup:preventDefault
        @onkeyup="@(_ => { })" placeholder="Amount" title="Amount of an item. Can be a math expression" />
 

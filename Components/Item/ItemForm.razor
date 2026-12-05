@@ -30,7 +30,7 @@
 
         <div class="input-group pt-3">
             <InputText @ref="inputText" class="form-control" @bind-Value="@Item.Name" placeholder="New Item"
-                       title="Choose Item Name" aria-label="Item Name input field" aria-required="true" />
+                       title="Choose Item Name" aria-label="Item Name input field" aria-required="true" name="itemName" />
 
             <input type="color" class="form-control form-control-color flex-grow-0" style="width: 38px"
                    title="Choose Item Color" @bind-value="@Item.ColorHex" />

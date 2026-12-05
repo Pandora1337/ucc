@@ -17,7 +17,7 @@
         }
     </button>
 
-    <select class="form-select text-bg-secondary border-0" @bind="Value" @bind:after="OnEnumSet">
+    <select name="sortSelect" class="form-select text-bg-secondary border-0" @bind="Value" @bind:after="OnEnumSet">
         @foreach (var i in Value!.GetType().GetEnumValues())
         {
             <option value="@i">@i.ToString()</option>
