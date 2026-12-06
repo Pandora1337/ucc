@@ -51,6 +51,16 @@
             </div>
         }
 
+        @if (Recipe.Chance > 0)
+        {
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-body-secondary">
+                    <i class="bi bi-percent me-2" aria-hidden="true" />Crafting Chance:
+                </span>
+                <span>@(Recipe.Chance + "%")</span>
+            </div>
+        }
+
         @if (Recipe.BatchSize > 0)
         {
             <div class="d-flex justify-content-between mb-2">
