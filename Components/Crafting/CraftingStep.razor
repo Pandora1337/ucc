@@ -34,13 +34,13 @@
         <div class="flex-grow-1 text-center">
             @if (!string.IsNullOrEmpty(Recipe.Name))
             {
-                <span class="text-truncate fw-bold card-title mb-0" title="@Recipe.Name">
+                <div class="text-truncate fw-bold px-2 py-1" title="@Recipe.Name">
                     @Recipe.Name
-                </span>
+                </div>
             }
         </div>
 
-        <div class="px-2 py-1 text-bg-secondary ops-label">
+        <div class="px-2 py-1 text-bg-secondary ops-label @HeaderClass">
             @if (OrderNum > 0)
             {
                 <span title="@Operations">
