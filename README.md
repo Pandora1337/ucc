@@ -77,7 +77,7 @@
 ### Features
 
 - **Ease of use** - All editing happens inside the browser, no more editing files to add a new item or recipe!
-- **Item Icons** - Supports user-added images for items
+- **Item Icons** - Supports user-added images for items, and their bulk import and export!
 - **Crafting Rate** - Switch between one-off and continuous crafting
 - **Rich Crafting Tweaks** - Find the most optimal craft by adjusting ingredient costs and recipe filters
 - **Offline-first** - No active internet connection required
@@ -85,6 +85,7 @@
 - **Custom recipes** - Users define items and recipes themselves for any game of any version
 - **Variants** - Supports many alternate recipes for the same item
 - **Multi-Product** - A single recipe can make multiple items
+- **Crafting Chance** - Supports crafting success rates by adjusting total outputs based on the recipe's average yield.
 - **Fractional Recipes** - Recipes support non-integer amounts of items, such as liquids
 - **Mobile friendly** - all UI adapts dynamically to a phone or tablet screen
 - **Darkmode** - Not a true website without it
@@ -116,7 +117,9 @@ Or, if you want to run it yourself, see <a href="#self-hosting">Self-Hosting</a>
 
 - [x] Storage usage stats
 - [x] Item amount expression parsing
-- [ ] Add Crafting Chance
+- [x] Calculator Parameters
+- [x] Add Crafting Chance
+- [x] Icon Import/Export
 - [ ] Checklist page
 - [ ] Sync Server
 

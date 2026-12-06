@@ -4,6 +4,7 @@
 @using ucc.Components.ImportExport
 @using ucc.Components.StorageEstimate
 @using ucc.Components.Alert
+@using ucc.Components.Tab
 
 @inject ucc.Data.LocalStorage LS;
 @inject ucc.Services.InventoryService IS;
@@ -21,7 +22,15 @@
         </div>
 
         <div class="card-body">
-            <ImportExport />
+            <TabList>
+                <Tab Title="Import" Icon="bi-box-arrow-in-down">
+                    <ImportTab />
+                </Tab>
+
+                <Tab Title="Export" Icon="bi-box-arrow-up">
+                    <ExportTab />
+                </Tab>
+            </TabList>
         </div>
     </div>
 
@@ -97,7 +106,7 @@
         </div>
 
         <div class="card-body">
-            <StorageEstimateView IconSize="iconStoreSize"/>
+            <StorageEstimateView IconSize="iconStoreSize" />
 
             <div class="d-flex justify-content-between align-items-center border rounded p-3 mb-3">
                 <div>
@@ -132,9 +141,13 @@
                         </span>
                     </div>
 
-                    <button class="btn btn-sm btn-outline-primary mt-2" type="button"
-                            @onclick="@(async () => await modalIconLoad.OpenAsync())">
-                        <span>Recalculate</span>
+                    <button class="btn btn-sm btn-outline-primary mt-2" type="button" disabled="@LoadingIcons"
+                            @onclick="RecalculateIconStoreSize">
+                        @if (LoadingIcons)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                        }
+                        Recalculate
                     </button>
                 </div>
             </div>
@@ -164,40 +177,25 @@
 <ModalDelete @ref="modalDeleteIC" Subject="all icons"
              OnDelete="@(async () => { await IconService.ClearIcons(); iconStoreSize = 0; })" />
 
-<Modal @ref="modalIconLoad" Title="Confirm Action">
-    <div class="modal-body">
-        <Alert Class="alert-warning" Title="Warning!"
-               Message="Loading all icons into memory can cause problems if you have many large images!" />
-    </div>
-
-    <div class="modal-footer flex-nowrap">
-        <button type="button" class="btn btn-lg btn-secondary w-50" @onclick="@modalIconLoad.CloseAsync">
-            Cancel
-        </button>
-
-        <button type="button" class="btn btn-lg btn-warning w-50" @onclick="@(async () =>
-            {
-                iconStoreSize = await IconService.RecalculateTotalIconSize();
-                await modalIconLoad.CloseAsync();
-            })">
-            Recalculate
-        </button>
-    </div>
-</Modal>
-
-
 @code {
     ModalDelete modalDeleteLS = null!;
     ModalDelete modalDeleteDB = null!;
     ModalDelete modalDeleteIC = null!;
-    Modal modalIconLoad = null!;
 
     private int iconStoreSize = 0;
     protected override async Task OnInitializedAsync()
     {
         iconStoreSize = await IconService.GetTotalIconSize();
     }
-    
+
+    private bool LoadingIcons;
+    private async Task RecalculateIconStoreSize()
+    {
+        LoadingIcons = true;
+        iconStoreSize = await IconService.RecalculateTotalIconSize();
+        LoadingIcons = false;
+    }
+
     private async Task HandleValueChanged(ChangeEventArgs e)
     {
         if (double.TryParse(e.Value?.ToString(), out double parsedValue))

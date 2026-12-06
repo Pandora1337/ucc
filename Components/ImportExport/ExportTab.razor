@@ -1,0 +1,56 @@
+@namespace ucc.Components.ImportExport
+
+<label class="mb-1" for="text-input">
+    Filename
+</label>
+
+<InputText id="text-input" class="form-control" placeholder="@defaultFilename" @bind-Value="FileName"
+           title="Choose config filename" aria-required="false" />
+
+<div class="form-check form-switch user-select-none mt-2">
+    <input class="form-check-input" type="checkbox" id="checkPC" @bind-value="IsPlannedCraftsIncluded"
+           checked="@IsPlannedCraftsIncluded" switch>
+    <label class="form-check-label" for="checkPC">
+        Include Planned Crafts
+    </label>
+</div>
+
+<div class="form-check form-switch user-select-none mt-2" title="Raw item costs and recipe filters">
+    <input class="form-check-input" type="checkbox" id="checkCD" @bind-value="IsCraftingParamsIncluded"
+           checked="@IsCraftingParamsIncluded" switch>
+    <label class="form-check-label" for="checkCD">
+        Include Crafting Params
+    </label>
+</div>
+
+<div class="form-check form-switch user-select-none mt-2">
+    <input class="form-check-input" type="checkbox" id="checkIndented" @bind-value="IsIndented" checked="@IsIndented"
+           switch>
+    <label class="form-check-label" for="checkIndented">
+        Write Indented
+    </label>
+    <div class="text-muted small">
+        Human readable, but also larger in size
+    </div>
+</div>
+
+<div class="form-check form-switch user-select-none mt-2 mb-0" title="Exports item icons in separate zip archive(s)">
+    <input class="form-check-input" type="checkbox" id="checkIcons" @bind-value="IsIconsIncluded"
+           checked="@IsIconsIncluded" switch>
+    <label class="form-check-label" for="checkIcons">
+        Export Item Icons
+    </label>
+</div>
+
+<button class="btn btn-primary mt-3 w-100" type="button" @onclick="StartExport" disabled="@isProcessing">
+    @if (isProcessing)
+    {
+        <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+        <span role="status">Exporting...</span>
+    }
+    else
+    {
+        <span class="bi bi-box-arrow-up me-1" aria-hidden="true"></span>
+        <span>Export</span>
+    }
+</button>

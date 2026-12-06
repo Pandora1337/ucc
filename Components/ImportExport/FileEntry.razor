@@ -1,0 +1,27 @@
+@namespace ucc.Components.ImportExport
+
+<div class="d-flex align-items-center py-1 px-2 border rounded-3 @BorderStyle">
+    @if (File.IsValid)
+    {
+        <i class="bi bi-check-circle-fill text-success me-2 d-inline-flex" />
+    }
+    else
+    {
+        <i class="bi bi-x-circle-fill text-danger me-2 d-inline-flex" />
+    }
+
+    <div class="text-wrap">
+        <strong>
+            @File.FileName:
+        </strong>
+
+        <span>
+            @File.Message
+        </span>
+    </div>
+</div>
+
+@code {
+    [Parameter] required public FileRecord File { get; set; }
+    private string BorderStyle => File.IsValid ? "border-success" : "border-danger";
+}
