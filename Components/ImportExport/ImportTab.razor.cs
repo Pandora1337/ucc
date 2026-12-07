@@ -65,9 +65,9 @@ public partial class ImportTab
                 continue;
             }
 
-            if (file.Name.EndsWith(".icons.zip"))
+            if (file.Name.EndsWith(".zip"))
             {
-                validatedFiles.Add(new(file.Name, true, "Valid icon archive"));
+                validatedFiles.Add(new(file.Name, true, "Valid zip archive"));
                 archives.Add(file);
                 continue;
             }
@@ -163,7 +163,7 @@ public partial class ImportTab
             var IconId = Models.Item.NameToId(entry.Name.Split('.')[0]);
             if (!IS.ContainsItemId(IconId))
             {
-                processedImages.Add(new(entry.Name, false, "No matching item!"));
+                processedImages.Add(new(entry.Name, false, "No matching item found!"));
                 continue;
             }
 
