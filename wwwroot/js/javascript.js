@@ -17,7 +17,7 @@ window.getStorageEstimate = async () => {
 };
 
 window.downloadFileBytes = async (filename, fileBytes, fileType) => {
-    const url = createBlobUrl(fileBytes, { type: fileType });
+    const url = createBlobUrl(fileBytes, fileType);
 
     const a = document.createElement("a");
     a.href = url;
