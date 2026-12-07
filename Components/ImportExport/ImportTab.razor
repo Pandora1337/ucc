@@ -77,7 +77,7 @@ else if (Stage == ImportStage.Done)
     <div class="form-check user-select-none">
         <label class="form-check-label">
             <span class="@(Stage == ImportStage.Done ? "text-secondary" : "text-warning")">
-                Yes, overwrite @GetOverwriteText().
+                Yes, overwrite @GetOverwriteText()
             </span>
             <input class="form-check-input" type="checkbox" name="canOverwrite" @bind-value="CanOverwrite"
                    checked="@CanOverwrite" disabled="@(Stage == ImportStage.Done)">
