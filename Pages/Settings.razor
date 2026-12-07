@@ -172,10 +172,9 @@
 </div>
 
 
-<ModalDelete @ref="modalDeleteLS" Subject="local storage" OnDelete="@(async () => await LS.Clear())" />
-<ModalDelete @ref="modalDeleteDB" Subject="the database" OnDelete="@(async () => await IS.ClearDB())" />
-<ModalDelete @ref="modalDeleteIC" Subject="all icons"
-             OnDelete="@(async () => { await IconService.ClearIcons(); iconStoreSize = 0; })" />
+<ModalDelete @ref="modalDeleteLS" Subject="local storage" OnDelete="DeleteLocalStorage" />
+<ModalDelete @ref="modalDeleteDB" Subject="the database" OnDelete="DeleteDatabase" />
+<ModalDelete @ref="modalDeleteIC" Subject="all icons" OnDelete="DeleteIcons" />
 
 @code {
     ModalDelete modalDeleteLS = null!;
@@ -202,5 +201,22 @@
         {
             await IconService.SetTimeout(parsedValue);
         }
+    }
+
+    private async Task DeleteLocalStorage()
+    {
+        await LS.Clear();
+    }
+
+    private async Task DeleteDatabase()
+    {
+        await DeleteIcons();
+        await IS.ClearDB();
+    }
+
+    private async Task DeleteIcons()
+    {
+        await IconService.ClearIcons();
+        iconStoreSize = 0;
     }
 }
