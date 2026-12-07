@@ -41,6 +41,7 @@ public partial class ImportTab
         ChosenConfig = "";
         validatedFiles.Clear();
         archives.Clear();
+        config = null;
 
         var files = e.GetMultipleFiles();
         if (files.Count == 0)
