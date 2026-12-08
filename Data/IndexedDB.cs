@@ -40,14 +40,17 @@ public static class IndexedDB
     private sealed record BatchResult<T>(List<T>? Items, bool Done, object? LastKey);
     public static async IAsyncEnumerable<T?> StreamRecordsAsync<T>(IJSRuntime JS, string dbName, string storeName, int batchSize = 50)
     {
-        var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/idb-iterator.js");
+        // importing globally for now, since Safari doesnt like this module in particular
+        // why? i have no idea
+
+        // var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/idb-iterator.js");
         try
         {
             object? lastKey = null;
             bool done = false;
             while (!done)
             {
-                var batchResult = await module.InvokeAsync<BatchResult<T>>("getRecordBatch", dbName, storeName, lastKey, batchSize);
+                var batchResult = await JS.InvokeAsync<BatchResult<T>>("getRecordBatch", dbName, storeName, lastKey, batchSize);
                 if (batchResult.Items is not null)
                 {
                     foreach (var item in batchResult.Items)
@@ -62,8 +65,8 @@ public static class IndexedDB
         }
         finally
         {
-            await module.InvokeVoidAsync("closeDb");
-            await module.DisposeAsync();
+            await JS.InvokeVoidAsync("closeDb");
+            // await module.DisposeAsync();
         }
     }
 }

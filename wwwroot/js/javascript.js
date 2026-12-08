@@ -35,7 +35,7 @@ window.createBlobUrl = (fileBytes, fileType) => {
 
 window.downloadFileStream = async (filename, streamRef, fileType) => {
     const arrayBuffer = await streamRef.arrayBuffer();
-    downloadFileBytes(filename, arrayBuffer, fileType)
+    await downloadFileBytes(filename, arrayBuffer, fileType);
 }
 
 window.previewImage = (inputElement, imgElement) => {

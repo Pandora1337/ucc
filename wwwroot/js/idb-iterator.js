@@ -25,7 +25,7 @@ function getDB(dbName) {
 /**
  * Closes DB connection, if open
  */
-export function closeDb() {
+window.closeDb = () => {
     if (cachedDb) {
         cachedDb.close();
         cachedDb = null;
@@ -35,7 +35,7 @@ export function closeDb() {
 /**
  * Returns a sequential batch of records from IndexedDB
  */
-export async function getRecordBatch(dbName, storeName, lastKeyValue, batchSize) {
+window.getRecordBatch = async (dbName, storeName, lastKeyValue, batchSize) => {
     try {
         const db = await getDB(dbName);
         return await new Promise((resolve, reject) => {
