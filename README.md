@@ -104,8 +104,8 @@ Or, if you want to run it yourself, see <a href="#self-hosting">Self-Hosting</a>
 
 3. To calculate resource totals, go to the [Crafting](http://pandora1337.github.io/ucc/crafting) tab
 
-<img alt="Preview-1" src="https://github.com/user-attachments/assets/50ed206b-badb-4b74-8c3b-df3e7d21f1f0" />
-<img alt="Preview-2" src="https://github.com/user-attachments/assets/c2cba6a9-e3c9-480a-872b-4d6afe4b71d3" />
+<img alt="Preview-1" src="https://github.com/user-attachments/assets/ebe99c7e-ee26-4742-a5c8-27d7ea177730" />
+<img alt="Preview-2" src="https://github.com/user-attachments/assets/479d4a94-caa7-4dd7-ad44-e6ec6011dd28" />
 
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
