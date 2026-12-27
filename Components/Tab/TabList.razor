@@ -1,12 +1,12 @@
 @namespace ucc.Components.Tab
 
-<CascadingValue Value="this">
-    <ul class="nav nav-tabs" role="tablist">
+<div class="overflow-x-auto">
+    <ul class="nav nav-tabs flex-nowrap text-nowrap" role="tablist">
         @foreach (Tab tab in Tabs)
         {
             bool IsActive = tab == ActiveTab;
-            <button @key="tab.TabId" class="nav-link @(IsActive ? "active" : "")" aria-selected="@(IsActive)" type="button" role="tab"
-                    id="@tab.TabId" aria-controls="@tab.PanelId" @onclick="@(() => ActivateTab(tab))">
+            <button @key="tab.TabId" class="nav-link @(IsActive ? "active" : "")" aria-selected="@(IsActive)" type="button"
+                    role="tab" id="@tab.TabId" aria-controls="@tab.PanelId" @onclick="@(() => ActivateTab(tab))">
                 @if (!string.IsNullOrEmpty(tab.Icon))
                 {
                     <span class="bi @tab.Icon me-2" aria-hidden="true"></span>
@@ -15,11 +15,13 @@
             </button>
         }
     </ul>
+</div>
 
-    <div class="tab-content border border-top-0 rounded-bottom p-3 @Class">
+<div class="tab-content border border-top-0 rounded-bottom p-3 @Class">
+    <CascadingValue Value="this">
         @ChildContent
-    </div>
-</CascadingValue>
+    </CascadingValue>
+</div>
 
 @code {
     [Parameter] public RenderFragment? ChildContent { get; set; }
