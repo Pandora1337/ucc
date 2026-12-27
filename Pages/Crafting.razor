@@ -36,7 +36,9 @@
 
     @foreach (Ingredient ing in plannedCrafts)
     {
-        <ItemCard @key="ing.GetHashCode()" ItemId="@ing.ItemId" IconSize="128px" style="max-width: 128px;"
+        // need ing.ItemId, to prevent InputMath recreation
+        // itemId is deduplicated in OnItemPicked
+        <ItemCard @key="ing.ItemId" ItemId="@ing.ItemId" IconSize="128px" style="max-width: 128px;"
                   OnItemClicked="@(() => OnItemDeleted(ing))" cClass="position-relative">
             <BtnDelete OnDelete="@(() => OpenAddRecipeModal(ing.ItemId))" ImgSrc="bi-journal-plus"
                        cClass="btn-outline-warning" Title="Create recipe for this item" style="top: 88px;" />

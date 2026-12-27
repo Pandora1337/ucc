@@ -3,7 +3,7 @@
 @namespace ucc.Components.InputMath
 
 <input type="text" name="inputMath" class="form-control border rounded-2 z-0 @(IsValid ? "" : "is-invalid") @Class"
-       @bind="inputText" @onfocusin="ShowToken" @onfocusout="ShowParsed" @onclick:stopPropagation @onkeyup:preventDefault
+       @bind="inputText" @onfocusin="OnFocusIn" @onfocusout="OnFocusOut" @onclick:stopPropagation @onkeyup:preventDefault
        @onkeyup="@(_ => { })" placeholder="Amount" title="Amount of an item. Can be a math expression" />
 
 @code {
@@ -15,14 +15,14 @@
     /// Currently shown text
     /// </summary>
     private string inputText = "";
-    private string token = "";
+    private string expr = "";
     private float _value;
 
     protected override void OnInitialized()
     {
         _value = Value;
         inputText = Value.ToString();
-        token = inputText;
+        expr = inputText;
     }
 
     protected override void OnParametersSet()
@@ -32,27 +32,27 @@
 
         _value = Value;
         inputText = Value.ToString();
-        token += (diff > 0 ? "+" : "") + diff.ToString();
+        expr += (diff > 0 ? "+" : "") + diff.ToString();
     }
 
-    void ShowToken()
+    void OnFocusIn()
     {
-        inputText = token;
+        // display the math expression
+        inputText = expr;
     }
 
-    void ShowParsed()
+    async Task OnFocusOut()
     {
-        if (string.IsNullOrEmpty(inputText))
-            return;
-
-        if (token != inputText)
+        // if changed, recalculate and update
+        if (expr != inputText)
         {
-            token = inputText;
-            Value = Evaluate(token);
-            ValueChanged.InvokeAsync(Value);
+            expr = inputText;
+            Value = Evaluate(expr);
             _value = Value;
+            await ValueChanged.InvokeAsync(Value);
         }
 
+        // Display value
         inputText = Value.ToString();
     }
 
