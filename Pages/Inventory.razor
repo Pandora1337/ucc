@@ -27,7 +27,9 @@
 
     <a class="btn btn-outline-secondary" href="settings#config" title="Go to config Import/Export"
        aria-label="Go to config Import/Export">
-        <span class="bi bi-box-arrow-in-down me-2" aria-hidden="true" />/<span class="bi bi-box-arrow-up ms-2" aria-hidden="true" />
+        <span class="bi bi-box-arrow-in-down me-2" aria-hidden="true" />
+        /
+        <span class="bi bi-box-arrow-up ms-2" aria-hidden="true" />
     </a>
 </div>
 
@@ -60,12 +62,12 @@
             @foreach (Guid recipe in filteredRecipes)
             {
                 <div @key="recipe" class="col-12 col-md-6 col-xxl-4">
-                    <RecipeCard RecipeId="@recipe" OnRecipeClick="@(async () => await OpenRecipeAddModal(recipe))" >
+                    <RecipeCard RecipeId="@recipe" OnRecipeClick="@(async () => await OpenRecipeAddModal(recipe))">
                         <BtnDelete OnDelete="@(async () => await OpenRecipeAddModal(recipe))" style="right: 48px;"
-                                    cClass="btn-primary" ImgSrc="bi-pencil-square" Title="Edit" />
+                                   cClass="btn-primary" ImgSrc="bi-pencil-square" Title="Edit" />
 
                         <BtnDelete OnDelete="@(async () => await OpenRecipeDeleteModal(recipe))" ImgSrc="bi-trash3"
-                                    cClass="btn-danger" />
+                                   cClass="btn-danger" />
                     </RecipeCard>
                 </div>
             }
@@ -87,15 +89,14 @@
             </div>
         </div>
 
-        <div class="d-grid justify-content-center g-3 gap-3"
-                style="grid-template-columns: repeat(auto-fit, 128px);">
+        <div class="d-grid justify-content-center g-3 gap-3" style="grid-template-columns: repeat(auto-fit, 128px);">
             <BtnAdd style="width: 128px; min-height: 200px; height: 100%;"
                     OnClicked="@(async () => await OpenItemAddModal())" />
 
             @foreach (string itemId in filteredItems)
             {
-                <ItemCard @key="itemId" ItemId="@itemId" IconSize="128px" cClass="position-relative"
-                            EnableDate="true" OnItemClicked="@(async () => await OpenItemAddModal(itemId))">
+                <ItemCard @key="itemId" ItemId="@itemId" IconSize="128px" cClass="position-relative" EnableDate="true"
+                          OnItemClicked="@(async () => await OpenItemAddModal(itemId))">
                     <BtnDelete OnDelete="@(async () => await OpenItemDeleteModal(itemId))" ImgSrc="bi-trash3" />
                 </ItemCard>
             }
@@ -145,10 +146,11 @@
     <CraftingStep Recipe="modalRecipe" />
 </ModalDelete>
 
-<ModalDelete @ref="modalDeleteItemList" Subject="all items" OnDelete="@(async () => { await IS.ClearAllItems(); await IconService.ClearIcons(); })" />
-<ModalDelete @ref="modalDeleteRecipeList" Subject="all recipes" OnDelete="@(async () => await IS.ClearAllRecipes())" />
+<ModalDelete @ref="modalDeleteItemList" Subject="all items" OnDelete="DeleteAllItems" />
+<ModalDelete @ref="modalDeleteRecipeList" Subject="all recipes" OnDelete="IS.ClearAllRecipes" />
 
 @code {
+    #region Init and Search
     protected override void OnInitialized()
     {
         IS.OnRecipeListChange += Rescan;
@@ -181,7 +183,9 @@
         searchRecipes = byItem.Concat(byName).Distinct().ToList();
         DoRecipeSort();
     }
+    #endregion
 
+    #region Sort
     private bool IsAscendingItems = true;
     private Services.InventoryService.ItemSort itemSort = Services.InventoryService.ItemSort.Name;
     private List<string> filteredItems = [];
@@ -197,9 +201,15 @@
     {
         filteredRecipes = IS.DoRecipeIdSort(searchRecipes, recipeSort, IsAscendingRecipes).ToList();
     }
+    #endregion
 
+    #region Item Modals
     private ModalDelete modalDeleteItemList = null!;
-    private ModalDelete modalDeleteRecipeList = null!;
+    private async Task DeleteAllItems()
+    {
+        await IS.ClearAllItems();
+        await IconService.ClearIcons();
+    }
 
     private Item modalItem = null!;
     private Modal modalAddItem = null!;
@@ -228,6 +238,10 @@
 
         modalItem = null!;
     }
+    #endregion
+
+    #region Recipe Modals
+    private ModalDelete modalDeleteRecipeList = null!;
 
     private Recipe modalRecipe = null!;
     private Modal modalAddRecipe = null!;
@@ -244,9 +258,10 @@
         await modalDeleteRecipe.OpenAsync();
     }
 
-    private void RecipeRemove()
+    private async Task RecipeRemove()
     {
-        IS.TryRemoveRecipe(modalRecipe.Guid);
+        await IS.TryRemoveRecipe(modalRecipe.Guid);
         modalRecipe = null!;
     }
+    #endregion
 }
