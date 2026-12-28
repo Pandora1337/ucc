@@ -277,13 +277,13 @@ public class InventoryService(IndexedDBManager db)
         return true;
     }
 
-    public bool TryRemoveRecipe(Guid id)
+    public async Task<bool> TryRemoveRecipe(Guid id)
     {
         bool resp = recipes.Remove(id, out Recipe? recipe);
         if (resp)
         {
             ChangeIndex(recipe, true);
-            DB.DeleteRecord(IndexedDB.Recipes, id);
+            await DB.DeleteRecord(IndexedDB.Recipes, id);
             OnRecipeListChange?.Invoke();
         }
 
