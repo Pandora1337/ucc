@@ -86,7 +86,7 @@
                         </label>
 
                         <InputNumber TValue="int?" class="form-control" min="0" max="@int.MaxValue" placeholder="1"
-                                     type="range" @bind-Value="recipe.BatchSize" id="recipeBatchSize" />
+                                     @bind-Value="recipe.BatchSize" id="recipeBatchSize" />
 
                         <ValidationMessage For="@(() => recipe.BatchSize)" />
                     </div>
