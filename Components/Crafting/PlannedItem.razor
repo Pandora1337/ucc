@@ -1,0 +1,40 @@
+@using ucc.Components.Item
+@using ucc.Components.InputMath
+@using ucc.Models
+
+@namespace ucc.Components.Crafting
+
+@*
+    This is a wrapper to control OnItemClicked of an ItemCard
+    If the InputMath is focused, ItemClicked will not trigger
+*@
+
+<ItemCard ItemId="@ing.ItemId" IconSize="128px" style="max-width: 128px;" OnItemClicked="CheckFocus"
+          cClass="position-relative">
+    <InputMath @ref="input" Class="mt-3" Value="@ing.Amount" ValueChanged="AmountChanged" />
+
+    @ChildContent
+</ItemCard>
+
+@code {
+    [Parameter] required public Ingredient ing { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback<float> AmountChanged { get; set; }
+    [Parameter] public EventCallback OnItemClick { get; set; }
+
+    private InputMath? input;
+
+    async Task CheckFocus()
+    {
+        if (input == null)
+            return;
+
+        if (input.IsFocused)
+            return;
+
+        if (OnItemClick.HasDelegate)
+        {
+            await OnItemClick.InvokeAsync();
+        }
+    }
+}

@@ -11,6 +11,8 @@
     [Parameter] public float Value { get; set; } = 0;
     [Parameter] public EventCallback<float> ValueChanged { get; set; }
 
+    public bool IsFocused { get; private set; }
+
     /// <summary>
     /// Currently shown text
     /// </summary>
@@ -39,6 +41,7 @@
     {
         // display the math expression
         inputText = expr;
+        IsFocused = true;
     }
 
     async Task OnFocusOut()
@@ -54,6 +57,7 @@
 
         // Display value
         inputText = Value.ToString();
+        IsFocused = false;
     }
 
     private bool IsValid = true;

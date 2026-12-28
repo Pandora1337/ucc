@@ -38,13 +38,11 @@
     {
         // need ing.ItemId, to prevent InputMath recreation
         // itemId is deduplicated in OnItemPicked
-        <ItemCard @key="ing.ItemId" ItemId="@ing.ItemId" IconSize="128px" style="max-width: 128px;"
-                  OnItemClicked="@(() => OnItemDeleted(ing))" cClass="position-relative">
+        <PlannedItem @key="ing.ItemId" ing="ing" OnItemClick="@(() => OnItemDeleted(ing))"
+                     AmountChanged="@(async (v) => { ing.Amount = v; await UpdatePlannedCrafts(); })">
             <BtnDelete OnDelete="@(() => OpenAddRecipeModal(ing.ItemId))" ImgSrc="bi-journal-plus"
                        cClass="btn-outline-warning" Title="Create recipe for this item" style="top: 88px;" />
-            <InputMath Class="mt-3" Value="@ing.Amount"
-                       ValueChanged="@(async (v) => { ing.Amount = v; await UpdatePlannedCrafts(); })" />
-        </ItemCard>
+        </PlannedItem>
     }
 </div>
 
