@@ -13,6 +13,8 @@
   [![Blazor](https://img.shields.io/badge/Blazor-%23512bd4?style=for-the-badge&logo=blazor)](https://dotnet.microsoft.com/aspnet/blazor)
   [![Bootstrap](https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white)](https://getbootstrap.com)
   [![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=fff)](https://hub.docker.com/)
+  ![Static Badge](https://img.shields.io/badge/no%20ai-grey?style=for-the-badge)
+
 </div>
 
 <!-- PROJECT LOGO -->
@@ -251,8 +253,10 @@ docker run --name ucc \
 
 Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
 
-If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag "enhancement".
-Don't forget to give the project a star! Thanks again!
+**AI Notice:** No AI was (nor will be) used in this repo. All commits, pull requests, issues, and documentation must be authored by humans. AI-generated contributions will be rejected.
+
+If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the "Feature Request" template.
+Please consider giving the project a star! Thanks again!
 
 1. Fork the Project
 2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
@@ -266,7 +270,7 @@ Don't forget to give the project a star! Thanks again!
 <!-- LICENSE -->
 ## License
 
-Distributed under the GPL-3.0. See [`LICENSE`][license-url] for more information.
+Distributed under the GPL-3.0. See [`LICENSE`](https://github.com/Pandora1337/ucc/blob/main/LICENSE) for more information.
 
 
 
