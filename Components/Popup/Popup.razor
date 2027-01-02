@@ -1,0 +1,68 @@
+@namespace ucc.Components.Popup
+
+@inject IJSRuntime JS
+
+<div @ref="triggerRef" @onmouseenter="OpenPopup" @onmouseleave="ClosePopup">
+    @TriggerContent
+
+    @if (_isOpen)
+    {
+        <div @ref="popupRef" class="popover position-absolute" style="@Style">
+            @PopupContent
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public RenderFragment? TriggerContent { get; set; }
+    [Parameter] public RenderFragment? PopupContent { get; set; }
+
+    [Parameter] public string Style { get; set; } = "";
+    [Parameter] public PopupPlacement Placement { get; set; } = PopupPlacement.TOP;
+
+    private ElementReference triggerRef;
+    private ElementReference popupRef;
+
+    private bool _isOpen = false;
+    public async Task OpenPopup()
+    {
+        _isOpen = true;
+        await UpdatePopup();
+    }
+
+    public async Task ClosePopup()
+    {
+        _isOpen = false;
+    }
+
+    private async Task UpdatePopup()
+    {
+        if (!_isOpen)
+            return;
+
+        await Task.Yield();
+        await JS.InvokeVoidAsync("createPopup", triggerRef, popupRef, GetPlacement());
+    }
+
+    private string GetPlacement()
+    {
+        return Placement switch
+        {
+            PopupPlacement.BOTTOM => "bottom",
+            PopupPlacement.BOTTOMSTART => "bottom-start",
+            PopupPlacement.BOTTOMEND => "bottom-end",
+
+            PopupPlacement.RIGHT => "right",
+            PopupPlacement.RIGHTSTART => "right-start",
+            PopupPlacement.RIGHTEND => "right-end",
+
+            PopupPlacement.LEFT => "left",
+            PopupPlacement.LEFTSTART => "left-start",
+            PopupPlacement.LEFTEND => "left-end",
+
+            PopupPlacement.TOPSTART => "top-start",
+            PopupPlacement.TOPEND => "top-end",
+            _ => "top",
+        };
+    }
+}

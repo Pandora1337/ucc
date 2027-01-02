@@ -44,3 +44,24 @@ window.previewImage = (inputElement, imgElement) => {
     imgElement.addEventListener('error', () => URL.revokeObjectURL(url), { once: true });
     imgElement.src = url;
 };
+
+window.createPopup = async (trigger, tooltip, placement) => {
+    const { computePosition, flip, shift } = window.FloatingUIDOM;
+
+    if (!trigger || !tooltip) {
+        return;
+    }
+
+    computePosition(trigger, tooltip, {
+        placement: placement,
+        middleware: [
+            flip(),
+            shift(),
+        ]
+    }).then(({ x, y }) => {
+        Object.assign(tooltip.style, {
+            left: `${x}px`,
+            top: `${y}px`,
+        });
+    });
+};
