@@ -175,17 +175,17 @@ public sealed class Fraction
 
     public override string ToString()
     {
-        // if (this == Zero)
-        //     return "0";
-    
+        if (this.Denominator == 1)
+            return Numerator.ToString();
+
         return $"{Numerator}/{Denominator}";
     }
 
     public string ToStringMixed()
     {
-        // if (this == Zero)
-        //     return "0";
-    
+        if (this.Denominator == 1)
+            return Numerator.ToString();
+
         BigInteger full = Numerator / Denominator;
         return $"{full}({Numerator - full * Denominator}/{Denominator})";
     }

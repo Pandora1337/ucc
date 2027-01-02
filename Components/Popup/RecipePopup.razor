@@ -1,0 +1,22 @@
+@using ucc.Components.Crafting
+@using ucc.Services
+
+@namespace ucc.Components.Popup
+
+@inject InventoryService IS
+
+<Popup Style="min-width: 360px;">
+    <TriggerContent>
+        <a class="text-nowrap">
+            <i class="bi bi-journal-text" />
+            @Guid.ToString().Split("-")[0]
+        </a>
+    </TriggerContent>
+    <PopupContent>
+        <CraftingStep Recipe="@IS.GetRecipeById(Guid)" />
+    </PopupContent>
+</Popup>
+
+@code {
+    [Parameter] public required Guid Guid { get; set; }
+}

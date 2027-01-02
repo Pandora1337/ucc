@@ -13,6 +13,9 @@ public class CraftingData()
 
     public Simplex.Status Status { get; set; } = Simplex.Status.FAILURE;
     public string ErrorMessage { get; set; } = "";
+
+    public Matrix? InitMatrix;
+    public Matrix? SolutionMatrix;
 }
 
 public sealed record RecipeEntry(Guid Guid, float Ops);

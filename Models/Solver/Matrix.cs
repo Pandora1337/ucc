@@ -61,9 +61,9 @@ public sealed class Matrix
         }
 
         // Tableau:
-        //              [ings, prod] [recipes] [raws] [cost]
+        //              [items] [recipes] [cost]
         // [ recipes  ]
-        // [   raws   ]
+        // [item costs]
         // [target out]
 
         Cols = _itemIndex.Count + recipes.Count + 1;
@@ -121,6 +121,11 @@ public sealed class Matrix
             _matrix[Rows - 1, idToIndex[itemId]] = Fraction.FromDouble(-amount);
         }
     }
+
+    public Matrix(int cols = 0, int rows = 0)
+    {
+        _matrix = Fraction.Matrix(rows, cols, Fraction.Zero);
+    }
     #endregion
 
     #region Get/Set
@@ -145,6 +150,29 @@ public sealed class Matrix
     public Dictionary<string, float> GetCosts()
     {
         return _costs;
+    }
+
+    public List<Guid> GetRecipes()
+    {
+        return _recipeIndex;
+    }
+
+    public List<string> GetItems()
+    {
+        return _itemIndex;
+    }
+
+    public Matrix Copy()
+    {
+        return new Matrix
+        {
+            Cols = this.Cols,
+            Rows = this.Rows,
+            _costs = this._costs.Select(x => x).ToDictionary(),
+            _itemIndex = this._itemIndex.Select(x => x).ToList(),
+            _recipeIndex = this._recipeIndex.Select(x => x).ToList(),
+            _matrix = (Fraction[,])this._matrix.Clone(),
+        };
     }
 
     public void MultiplyRow(int row, Fraction value)
@@ -192,6 +220,7 @@ public sealed class Matrix
     }
     #endregion
 
+    #region Print
     public void Print(bool isMixedFractions = false)
     {
         string items = string.Join(", ", _itemIndex);
@@ -219,4 +248,5 @@ public sealed class Matrix
             Console.WriteLine(row);
         }
     }
+    #endregion
 }

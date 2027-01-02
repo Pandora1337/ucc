@@ -201,10 +201,12 @@ public sealed class CraftingService(InventoryService inventoryService, LocalStor
     {
         bool normalise = CraftingParams.Rate != CraftingRate.Once;
         var m = new Matrix(recipes, targets, CraftingParams.Costs, normalise);
+        cd.InitMatrix = m.Copy();
 
         // FIXME?: when run the second time, the status is overridden and may fail
         // the entire solution, even if it is partially feasable
         (cd.Status, var solution, cd.ErrorMessage) = await Simplex.Solve(m, cts);
+        cd.SolutionMatrix = m;
 
         if (cd.Status != Simplex.Status.SUCCESS)
             return [];

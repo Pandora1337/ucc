@@ -1,0 +1,75 @@
+@using ucc.Components.Item
+@using ucc.Components.Popup
+@using ucc.Models.Solver
+
+@namespace ucc.Components.Crafting
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th scope="col"></th>
+            @foreach (var item in Matrix.GetItems())
+            {
+                <th scope="col">
+                    <ItemBadge ItemId="@item" style="max-width: 150px;" />
+                </th>
+            }
+
+            @foreach (var guid in recipes)
+            {
+                <th scope="col">
+                    <RecipePopup Guid="@guid" />
+                </th>
+            }
+
+            <th scope="col">
+                Cost
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @for (int i = 0; i < Matrix.Rows; i++)
+        {
+            <tr>
+                <th scope="row">
+                    @if (i < recipes.Count)
+                    {
+                        <RecipePopup Guid="@recipes[i]" />
+                    }
+                    else if (i - recipes.Count < costs.Length)
+                    {
+                        var item = costs[i - recipes.Count];
+                        <ItemBadge ItemId="@item" style="max-width: 150px;" />
+                    }
+                    else
+                    {
+                        <span>Output</span>
+                    }
+                </th>
+
+                @for (int j = 0; j < Matrix.Cols; j++)
+                {
+                    <td>
+                        @Matrix.ValueAt(i, j).ToString()
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    [Parameter] public required Matrix Matrix { get; set; }
+
+    private List<Guid> recipes = [];
+    private string[] costs = [];
+
+    protected override void OnInitialized()
+    {
+        recipes = Matrix.GetRecipes();
+        costs = Matrix.GetCosts().Keys.ToArray();
+
+        // Cols: items, recipes, Cost
+        // Rows: recipes, item costs, Output
+    }
+}

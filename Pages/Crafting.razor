@@ -8,7 +8,6 @@
 @using ucc.Components.Item
 @using ucc.Components.Recipe
 @using ucc.Components.Modal
-@using ucc.Components.InputMath
 @using ucc.Components.Tab
 @using ucc.Models
 @using ucc.Models.Crafting
@@ -139,6 +138,17 @@ And if you hide the tabs, you hide the filter tab that exposes recipes to the se
         </p>
 
         <RecipeFilter Blacklist="cp.Blacklist" OnBlacklistChanged="UpdateCraftingParams" />
+    </Tab>
+
+    <Tab Title="Tableau" Icon="bi-table" Class="overflow-auto">
+        @if (cd != null)
+        {
+            <span>Initial Tableau:</span>
+            <TableauView Matrix="cd.InitMatrix"/>
+
+            <span>Solution Tableau:</span>
+            <TableauView Matrix="cd.SolutionMatrix"/>
+        }
     </Tab>
 </TabList>
 
